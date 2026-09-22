@@ -164,6 +164,10 @@ python3 visionguard.py
 | 최종 판정 | 3초 시점 단일 프레임 | 최근 5프레임 다수결 (막판 1프레임 오탐으로 결과가 안 뒤집힘) |
 | 보정 키 | `WASD` 이동, `+`/`-` 반지름 | `WASD` 이동, `R`/`F` 너비, `T`/`G` 높이 (사각형이라 가로/세로 따로 조절) |
 
+업데이트 후 데모 사진:
+<img width="807" height="811" alt="image" src="https://github.com/user-attachments/assets/8b272c7f-93a1-4bac-80fb-5fc8f3b842c6" />
+
+
 ### 2026-09-22 오후 4:25 — 최초 실행 성공 (원형 ROI + LED 연동)
 **변경/추가된 파일**: `visionguard.py`, `gpio_controller.py`, `gpio_test.py`, `helmet_logic.py`, `korean_text.py`, `roi_gate.py`(원형), `violation_log.py`, `system_health.py`
 
@@ -174,3 +178,6 @@ python3 visionguard.py
 - 위반 발생 시 `violations.log`에 한글로 기록하는 `violation_log.py` 구현
 - 무인 운영 중 시스템 다운을 감지하기 위한 `SYSTEM OK/ERROR` 표시 + `heartbeat.txt` 기록(`system_health.py`) 구현
 - 화면 좌측 상단 FPS, 우측 상단 CCTV 스타일 시각 표시 추가
+
+업데이트 후 데모 사진:
+<img width="827" height="1152" alt="image" src="https://github.com/user-attachments/assets/8528cf79-d66c-4a65-97a0-127e339c56c2" />
