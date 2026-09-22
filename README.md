@@ -148,7 +148,7 @@ python3 visionguard.py
 ## 업데이트 내역
 
 > `python3 visionguard.py`(또는 관련 모듈)가 바뀔 때마다 아래에 새 항목을 위로 추가합니다.
-> 형식: `### YYYY-MM-DD 오전/오후 H:MM — 한 줄 요약` → **변경된 파일** → 무엇을 왜 바꿨는지.
+> 형식: `### YYYY-MM-DD 오전/오후 H:MM — 한 줄 요약` → **변경된 파일** → 무엇을 왜 바꿨는지 → **업데이트 후 데모 사진**(실제로 어떻게 동작하는지 스크린샷/사진 첨부).
 
 ### 2026-09-22 오후 5:42 — ROI를 원 → 사각형(IOU 기반)으로 전면 개편
 **변경된 파일**: `roi_gate.py`(전면 재작성), `visionguard.py`(`processImage`/메인 루프 수정), `helmet_logic.py`(미사용 함수 제거)
@@ -167,7 +167,6 @@ python3 visionguard.py
 업데이트 후 데모 사진:
 <img width="807" height="811" alt="image" src="https://github.com/user-attachments/assets/8b272c7f-93a1-4bac-80fb-5fc8f3b842c6" />
 
-
 ### 2026-09-22 오후 4:25 — 최초 실행 성공 (원형 ROI + LED 연동)
 **변경/추가된 파일**: `visionguard.py`, `gpio_controller.py`, `gpio_test.py`, `helmet_logic.py`, `korean_text.py`, `roi_gate.py`(원형), `violation_log.py`, `system_health.py`
 
@@ -180,4 +179,5 @@ python3 visionguard.py
 - 화면 좌측 상단 FPS, 우측 상단 CCTV 스타일 시각 표시 추가
 
 업데이트 후 데모 사진:
-<img width="827" height="1152" alt="image" src="https://github.com/user-attachments/assets/8528cf79-d66c-4a65-97a0-127e339c56c2" />
+<img width="282" height="440" alt="image" src="https://github.com/user-attachments/assets/a4ffde5a-9900-4ba2-834f-b4c543301424" />
+
