@@ -152,12 +152,13 @@ python3 visionguard.py
 > **추가된 내용**(`-` 목록, 최대 3줄) → **변경된 내용**(기존 것이 바뀐 경우만 표로, 없으면 생략) →
 > `업데이트 후:` 줄바꿈 → 320x320 크기로 고정한 데모 사진 (`<img width="320" height="320" alt="image" src="URL" />`)
 
-### 2026-09-22 오후 5:42 — ROI를 원 → 사각형(IOU 기반)으로 전면 개편
+### 2026-09-22 PM 5:42 — ROI를 원 → 사각형(IOU 기반)으로 전면 개편
 
 **변경된 파일**
 - `roi_gate.py` (전면 재작성)
-- `visionguard.py` (`processImage`/메인 루프 수정)
+- `visionguard.py` (`processImage` / 메인 루프 수정)
 - `helmet_logic.py` (미사용 함수 제거)
+- `roi_config.json` (파일 제거)
 
 **추가된 내용**
 - 사각형 둘레를 도는 진행 게이지 (예측 색상 실시간 반영, 0.5초 단위로만 재샘플링)
@@ -174,9 +175,9 @@ python3 visionguard.py
 
 업데이트 후:
 <br>
-<img width="320" height="320" alt="image" src="https://github.com/user-attachments/assets/8b272c7f-93a1-4bac-80fb-5fc8f3b842c6" />
+<img width="637" height="481" alt="image" src="https://github.com/user-attachments/assets/bdc5f4dc-f85e-48f2-97f9-a2ecd5800841" />
 
-### 2026-09-22 오후 4:25 — 최초 실행 성공 (원형 ROI + LED 연동)
+### 2026-09-22 PM 4:25 — 최초 실행 성공 (원형 ROI + LED 연동)
 
 **변경된 파일**
 - `visionguard.py` (신규)
@@ -195,4 +196,4 @@ python3 visionguard.py
 
 업데이트 후:
 <br>
-<img width="320" height="320" alt="image" src="https://github.com/user-attachments/assets/8528cf79-d66c-4a65-97a0-127e339c56c2" />
+<img width="320" height="320" alt="image" src="https://github.com/user-attachments/assets/8b272c7f-93a1-4bac-80fb-5fc8f3b842c6" />
