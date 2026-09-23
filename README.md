@@ -70,9 +70,9 @@ flowchart LR
 |---|---|---|
 | Raspberry Pi 5 | 추론 및 GPIO 제어 | 액티브 쿨러 장착 |
 | USB 카메라 | 영상 입력 | 320x240 캡처 |
-| 초록 LED (GPIO17) | `helmet` 표시 | 저항 330Ω 직렬 |
-| 노랑 LED (GPIO22) | `helmet_loose` 표시 | 저항 330Ω 직렬 |
-| 빨강 LED (GPIO27) | `no_helmet`/`cap` 표시 | 저항 330Ω 직렬 |
+| 초록 LED (GPIO17) | `helmet` 표시 | 저항 360Ω 직렬 |
+| 노랑 LED (GPIO22) | `helmet_loose` 표시 | 저항 360Ω 직렬 |
+| 빨강 LED (GPIO27) | `no_helmet`/`cap` 표시 | 저항 360Ω 직렬 |
 | (예정) 부저 (GPIO18) | 위험 상태 경고음 | 코드에 `[부저]` 주석으로 자리만 마련해둠 |
 
 > 브레드보드·점퍼선을 통해 Pi의 3.3V/GND와 LED, 저항을 연결합니다. 적외선·초음파 센서는 검토 후 제외하고 LED 단독 구성으로 단순화했습니다.
