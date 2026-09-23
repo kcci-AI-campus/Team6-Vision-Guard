@@ -73,7 +73,6 @@ flowchart LR
 | 초록 LED (GPIO17) | `helmet` 표시 | 저항 330Ω 직렬 |
 | 노랑 LED (GPIO22) | `helmet_loose` 표시 | 저항 330Ω 직렬 |
 | 빨강 LED (GPIO27) | `no_helmet`/`cap` 표시 | 저항 330Ω 직렬 |
-| (예정) 부저 (GPIO18) | 위험 상태 경고음 | 코드에 `[부저]` 주석으로 자리만 마련해둠 |
 
 > 브레드보드·점퍼선을 통해 Pi의 3.3V/GND와 LED, 저항을 연결합니다. 적외선·초음파 센서는 검토 후 제외하고 LED 단독 구성으로 단순화했습니다.
 
@@ -103,6 +102,23 @@ flowchart LR
 > `python3 visionguard.py`(또는 관련 모듈)가 바뀔 때마다 아래에 새 항목을 위로 추가합니다.
 > 형식: `### Update N - YYYY-MM-DD 오전/오후 H:MM — 한 줄 요약` (N은 1부터 순서대로 증가) → **변경된 파일** → 무엇을 왜 바꿨는지 → `업데이트 후:` 줄바꿈 → 320x320 크기로 고정한 데모 사진.
 > 사진 태그 예시: `<img width="320" height="320" alt="image" src="깃허브에 올린 이미지 URL" />`
+
+### Update 5 - 2026-09-23 오후 3:29 — 위반 순간 스냅샷 이미지 저장 + 부저 계획 폐기
+
+**변경된 파일**: `violation_log.py`(`save_snapshot()` 신규), `visionguard.py`(위반 시 스냅샷 호출), `gpio_controller.py`(부저 스캐폴딩 전부 제거)
+
+**추가할 내용**
+- 위반(danger) 판정 순간의 카메라 프레임을 캡처해 하단에 시각 + "안전 보호 위반 감지됨" 캡션을 합성한 뒤 `snapshot/` 폴더(프로젝트 폴더 아래, 예: `~/work/visionguard/snapshot/`)에 `YYYY-MM-DD_HH-MM-SS.jpg`로 저장. 클래스명/confidence 같은 세부값은 이미지엔 안 넣고(가독성), 기존처럼 `violations.log` 텍스트 쪽에만 남김
+- Raspberry Pi 5에 3.5mm 오디오 잭이 없고 부저/스피커도 안 쓰기로 해서, 경고음(부저) 계획은 폐기 — LED + 스냅샷 + 로그까지가 현재 경고/기록 수단
+
+**변경 전 → 변경 후**
+
+| 항목 | 변경 전 | 변경 후 | 변경된 파일 |
+|---|---|---|---|
+| 위반 증거 | 텍스트 로그만 남음(`violations.log`) | 그 순간 카메라 프레임을 캡션 합성해 `snapshot/`에 이미지로도 저장 | `violation_log.py`, `visionguard.py` |
+| 부저 | `gpio_controller.py`에 `[부저]` 주석으로 자리만 마련(미사용) | 관련 코드/주석 전부 삭제(사용 안 하기로 확정) | `gpio_controller.py` |
+
+> 데모 사진은 실제 보드에서 캡처한 뒤 이 항목에 추가해주세요.
 
 ### Update 4 - 2026-09-23 오후 2:13 — 사용 모델 W8A32 전환 + 로그 번호 정리 + 다수결/평균 판정 폐기(3초 시점 1프레임으로 단순화)
 
