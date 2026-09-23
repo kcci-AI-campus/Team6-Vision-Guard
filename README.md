@@ -12,9 +12,6 @@
 5. [하드웨어 구성](#하드웨어-구성)
 6. [파일 구성](#파일-구성)
 7. [데이터셋 파이프라인](#데이터셋-파이프라인)
-8. [모델 경량화 비교](#모델-경량화-비교)
-9. [실행 방법](#실행-방법)
-10. [향후 계획](#향후-계획)
 
 ---
 
@@ -37,9 +34,6 @@
 - 안전모 미착용 적발을 사람이 직접 감시하는 것은 비효율적이고 사각지대가 발생하기 쉬움
 - 저사양 엣지 디바이스(Raspberry Pi)에서도 실시간으로 동작해야 하므로 모델 경량화가 필수
 - 안전모 착용뿐 아니라 **비스듬히 걸친 상태(helmet_loose)**, **안전모가 아닌 모자(cap) 착용**까지 구분하여 실질적인 안전 위반을 정밀하게 판별
-
-### 데이터 편향(Bias) 대응
-학습에 사용한 안전모가 흰색 하나뿐이고, 캡모자와 머리카락이 모두 검은색이라 모델이 "형태"가 아닌 "색상"만으로 판단하는 **색상 지름길 학습(shortcut learning)** 위험이 있었습니다. 이를 방지하기 위해 Roboflow 증강 단계에서 Hue/Saturation을 완만한 범위(±15~20°/%)로 적용하여, 색이 달라져도 안전모로 인식하도록 일반화를 유도했습니다.
 
 ## 탐지 클래스
 
@@ -95,55 +89,18 @@
 | `korean_text.py` | PIL 기반 한글 렌더링+캐시. Pillow/나눔고딕이 없으면 실행 시점에 자동 설치 시도, 실패해도 영어로 자동 대체 |
 | `violation_log.py` | 위반 판정 시 콘솔+`violations.log` 파일에 한글로 기록 |
 | `system_health.py` | 화면에 `SYSTEM OK`/`ERROR` 표시 + `heartbeat.txt` 주기 기록(무인 운영 중 다운 감지용) |
-| `rename_files.py` | 데이터셋 파일명을 `{접두사}_{번호}` 형식으로 일괄 정리 (단일 접두사) |
-| `rename_augmented_files.py` | Roboflow 증강 결과물을 접두사별(dh/dj/er/jy)로 자동 인식해 번호를 재정렬 |
 
 ## 데이터셋 파이프라인
 
 1. **촬영**: 팀원 4명이 고정된 카메라·거리·정면 구도로 4개 클래스를 각각 촬영 (인당 클래스별 데이터 보유)
 2. **라벨링**: `labelImg`로 Pascal VOC(xml) 형식 라벨링
-3. **파일 정리**: `rename_files.py` / `rename_augmented_files.py`로 `{접두사}_no_helmet_0001.jpg/.xml` 형식으로 통일 (이미지-xml 짝, xml 내부 `<filename>`/`<path>`까지 일괄 갱신)
-4. **증강(Roboflow)**:
+3. **증강(Roboflow)**:
    - Rotation ±5~7°, Horizontal Flip
    - Brightness/Exposure ±15%, Blur 최대 1~1.5px, Noise 최대 2%
    - Hue ±15~20°, Saturation ±15~20% (색상 편향 완화 목적)
    - Outputs per training example: 3배
-5. **분할**: Train/Valid/Test 분리 (같은 원본에서 나온 증강본이 양쪽에 섞이지 않도록 주의)
-6. **학습**: Google Colab에서 YOLO11 파인튜닝 후 320×320 기준 tflite로 export
-
-## 모델 경량화 비교
-
-| 파일 | 가중치 | 활성화 | 특징 |
-|---|---|---|---|
-| `best.tflite` (FP32) | 32비트 | 32비트 | 정확도 최고, 속도·용량 최저 성능 |
-| `best_w8a32.tflite` | 8비트 | 32비트 | 용량 절감, 정확도 손실 적음 |
-| `best_int8.tflite` | 8비트 | 8비트 | 속도·용량 최적, 정확도 손실 가능성 있음 |
-
-세 모델의 FPS·정확도를 비교하여 속도-정확도 트레이드오프를 결과 분석 자료로 활용합니다.
-
-## 실행 방법
-
-```bash
-# 가상환경 활성화
-cd ~/work/visionguard
-source ~/work/env/bin/activate
-
-# GPIO 배선 단독 확인 (모델/카메라 불필요)
-python3 gpio_test.py
-
-# 전체 시스템 실행 (best.tflite가 같은 폴더에 있어야 함)
-python3 visionguard.py
-```
-
-- 카메라 창은 X11 forwarding이 되는 환경(MobaXterm 또는 VcXsrv + `ssh -X`)에서 실행해야 화면이 표시됩니다.
-- `q` 키로 종료하며, 종료 시 LED와 GPIO 리소스가 자동으로 해제됩니다.
-
-## 향후 계획
-
-- **부저 추가**: `gpio_controller.py`에 마련해둔 `[부저]` 주석을 해제하여 `danger` 상태에서 경고음 재생
-- **위반 카운터 / 지속시간 표시**: 오늘 누적 위반 횟수, 위험 상태 지속시간 등 화면 오버레이 추가
-- **경량화 모델 성능 비교 실험**: FP32/W8A32/INT8 간 FPS·정확도 정량 비교 결과 정리
-- **색상 편향 검증 실험**: Hue 증강 적용 전/후 성능 비교로 색상 의존도 개선 효과 검증
+4. **분할**: Train/Valid/Test 분리 (같은 원본에서 나온 증강본이 양쪽에 섞이지 않도록 주의)
+5. **학습**: Google Colab에서 YOLO11 파인튜닝 후 320×320 기준 tflite로 export
 
 ## 업데이트 내역
 
