@@ -49,20 +49,20 @@
 
 ## 시스템 구조
 
-```
-[카메라] → [letterbox 320x320 전처리] → [YOLO11 tflite 추론] → [클래스별 NMS]
-   → [클래스 무관 중복 박스 제거(visionguard.py)] → [ROI 사각형과 IOU 계산(roi_gate.py)]
-   → [IOU≥0.5 3초 유지(흔들리면 리셋) → 최근 5프레임 다수결로 최종 판정]
-   → [LED 제어(gpio_controller.py)] + [게이지/한글 안내(roi_gate.py, korean_text.py)]
-   + [위반 로그(violation_log.py)] + [시스템 헬스 표시(system_health.py)]
+```mermaid
+flowchart LR
+    Cam[카메라 입력] --> Pre[전처리<br/>letterbox 320x320]
+    Pre --> Yolo[YOLO11 추론<br/>tflite]
+    Yolo --> Dedup[중복 박스 제거<br/>NMS + 클래스무관 IOU]
+    Dedup --> Roi{ROI 사각형과<br/>IOU ≥ 0.5?}
+    Roi -- 흔들림/이탈 --> Dedup
+    Roi -- 3초 유지 --> Vote[최근 5프레임<br/>다수결 판정]
+    Vote --> Led[LED 점등]
+    Vote --> Screen[화면 표시<br/>게이지·한글 안내]
+    Vote --> Log[위반 로그 기록]
 ```
 
-- **사각형 ROI + IOU 판정**: 화면 중앙 사각형과 탐지 박스의 IOU가 0.5 이상인 상태로 3초 유지돼야 판정합니다. 중간에 크게 흔들리면(IOU 급락) 게이지가 0으로 리셋되고 "움직이지 마세요!" 경고가 뜹니다.
-- **진행 게이지**: 사각형 둘레를 시계방향 4구간(상→우→하→좌)으로 3초에 걸쳐 채우며, 채우는 색은 0.5초마다만 재샘플링해 프레임 단위 깜빡임을 방지합니다.
-- **다수결 최종 판정**: 3초 시점에 최근 5프레임의 다수결로 결과를 확정해, 막판 1프레임의 오탐으로 결과가 뒤집히지 않게 합니다.
-- **한글 안내 문구**: `korean_text.py`가 PIL로 한글을 렌더링(폰트 없으면 영어로 자동 대체)해서 "위반 감지됨! 헬멧을 똑바로 착용하세요!" 같은 구체적 안내를 표시합니다.
-- **화면 표시**: 좌측 상단 FPS, 우측 상단 CCTV 스타일 시각, 좌측 하단 시스템 헬스(`SYSTEM OK`/`ERROR`), 중앙 판정 배너.
-- **로그**: 위반 시 `[YYYY-MM-DD HH:MM:SS] 안전 보호 위반 감지됨 (클래스 confidence%)` 형식으로 콘솔과 `violations.log`에 기록됩니다.
+> ROI(사각형)와 탐지 박스의 IOU가 0.5 이상인 상태로 3초 유지되면, 막판 오탐 방지를 위해 최근 5프레임 다수결로 최종 판정합니다.
 
 ## 하드웨어 구성
 
@@ -81,25 +81,21 @@
 
 | 파일 | 설명 |
 |---|---|
-| `visionguard.py` | 메인 실행 파일. 카메라 캡처, YOLO 추론, 클래스 무관 중복 박스 제거, 화면 표시, LED 연동까지 전체 파이프라인 |
-| `roi_gate.py` | 중앙 사각형 ROI 관리: IOU 기반 3초 유지 판정, 흔들림 감지, 0.5초 단위 게이지 색상 샘플링, 5프레임 다수결, 키보드 보정(WASD/R,F/T,G) + `roi_config.json` 저장 |
-| `helmet_logic.py` | 클래스 → 상태(safe/warning/danger) 매핑 |
-| `gpio_controller.py` | LED(초록/노랑/빨강) 제어. 부저 확장 자리를 주석으로 마련 |
-| `gpio_test.py` | 모델·카메라 없이 LED 배선만 단독으로 확인하는 테스트 스크립트 |
-| `korean_text.py` | PIL 기반 한글 렌더링+캐시. Pillow/나눔고딕이 없으면 실행 시점에 자동 설치 시도, 실패해도 영어로 자동 대체 |
-| `violation_log.py` | 위반 판정 시 콘솔+`violations.log` 파일에 한글로 기록 |
-| `system_health.py` | 화면에 `SYSTEM OK`/`ERROR` 표시 + `heartbeat.txt` 주기 기록(무인 운영 중 다운 감지용) |
+| `visionguard.py` | 메인 실행 파일 (전체 파이프라인) |
+| `roi_gate.py` | 중앙 ROI 사각형 관리 및 IOU 판정 |
+| `helmet_logic.py` | 클래스 → 상태 매핑 |
+| `gpio_controller.py` | LED(초록/노랑/빨강) 점등 제어 |
+| `gpio_test.py` | LED 배선 단독 테스트 |
+| `korean_text.py` | PIL 기반 한글 안내 문구 렌더링 |
+| `violation_log.py` | 위반 판정 로그 기록 |
+| `system_health.py` | 시스템 상태 표시 및 heartbeat 기록 |
 
 ## 데이터셋 파이프라인
 
-1. **촬영**: 팀원 4명이 고정된 카메라·거리·정면 구도로 4개 클래스를 각각 촬영 (인당 클래스별 데이터 보유)
+1. **촬영**: 보드에 연결된 카메라로, 고정된 각도·고정된 거리(정면 응시)에서 4개 클래스를 각각 100장씩 촬영 (데이터 불균형 방지를 위해 4개 클래스 모두 동일 환경에서 인원 수에 맞게 균일하게 촬영)
 2. **라벨링**: `labelImg`로 Pascal VOC(xml) 형식 라벨링
-3. **증강(Roboflow)**:
-   - Rotation ±5~7°, Horizontal Flip
-   - Brightness/Exposure ±15%, Blur 최대 1~1.5px, Noise 최대 2%
-   - Hue ±15~20°, Saturation ±15~20% (색상 편향 완화 목적)
-   - Outputs per training example: 3배
-4. **분할**: Train/Valid/Test 분리 (같은 원본에서 나온 증강본이 양쪽에 섞이지 않도록 주의)
+3. **증강**: Roboflow로 클래스당 100장 → 300장으로 증강
+4. **분할**: Train:Test = 8:2로 분할
 5. **학습**: Google Colab에서 YOLO11 파인튜닝 후 320×320 기준 tflite로 export
 
 ## 업데이트 내역
