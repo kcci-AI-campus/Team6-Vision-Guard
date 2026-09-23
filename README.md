@@ -108,7 +108,7 @@ flowchart LR
 **변경된 파일**: `violation_log.py`(`save_snapshot()` 실행횟수/위반여부별 폴더 분류, 저장 방식 수정), `visionguard.py`(판정마다 스냅샷 호출), `gpio_controller.py`(부저 스캐폴딩 전부 제거)
 
 **추가할 내용**
-- 판정이 날 때마다(위반이든 아니든) 그 순간의 카메라 프레임에 시각 + 판정 문구 캡션을 합성해 이미지로 저장. `snapshot/run_N/위반/` 또는 `snapshot/run_N/정상/`으로 자동 분류됨 (`N`은 `visionguard.py`를 몇 번째 실행했는지를 나타내는 번호, `snapshot_run_count.txt`에 기억해뒀다가 실행할 때마다 1씩 증가)
+- 판정이 날 때마다(위반이든 아니든) 그 순간의 카메라 프레임에 시각 + 판정 문구 캡션을 합성해 이미지로 저장. `snapshot/run_YYMMDD_NNNN/violated/` 또는 `snapshot/run_YYMMDD_NNNN/normal/`로 자동 분류됨 (`NNNN`은 `visionguard.py`를 몇 번째 실행했는지를 나타내는 4자리 번호, `snapshot_run_count.txt`에 기억해뒀다가 실행할 때마다 1씩 증가 — 예: `run_260923_0001`)
 - `cv2.imwrite()`가 한글이 섞인 경로에서 예외 없이 조용히 실패할 수 있는 걸 발견해서, `cv2.imencode()` + 파이썬 자체 파일쓰기로 저장 방식을 바꿔 더 안전하게 만듦
 - Raspberry Pi 5에 3.5mm 오디오 잭이 없고 부저/스피커도 안 쓰기로 해서, 경고음(부저) 계획은 폐기 — LED + 스냅샷 + 로그까지가 현재 경고/기록 수단
 
@@ -116,7 +116,7 @@ flowchart LR
 
 | 항목 | 변경 전 | 변경 후 | 변경된 파일 |
 |---|---|---|---|
-| 위반 증거 | 텍스트 로그만 남음(`violations.log`) | 판정마다 카메라 프레임을 캡션 합성해 `snapshot/run_N/위반\|정상/`에 이미지로도 저장 | `violation_log.py`, `visionguard.py` |
+| 위반 증거 | 텍스트 로그만 남음(`violations.log`) | 판정마다 카메라 프레임을 캡션 합성해 `snapshot/run_YYMMDD_NNNN/violated\|normal/`에 이미지로도 저장 | `violation_log.py`, `visionguard.py` |
 | 스냅샷 대상 | 위반(danger)일 때만 저장 | 위반/정상 모두 저장(실행 횟수·판정 결과별 폴더로 분류) | `violation_log.py`, `visionguard.py` |
 | 스냅샷 저장 방식 | `cv2.imwrite()` 직접 호출(한글 경로에서 조용히 실패할 수 있음) | `cv2.imencode()` + 파이썬 파일쓰기로 저장(경로 유니코드 문제 회피) | `violation_log.py` |
 | 부저 | `gpio_controller.py`에 `[부저]` 주석으로 자리만 마련(미사용) | 관련 코드/주석 전부 삭제(사용 안 하기로 확정) | `gpio_controller.py` |
