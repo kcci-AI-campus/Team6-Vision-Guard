@@ -224,7 +224,3 @@ flowchart LR
 - 위반 발생 시 `violations.log`에 한글로 기록하는 `violation_log.py` 구현
 - 무인 운영 중 시스템 다운을 감지하기 위한 `SYSTEM OK/ERROR` 표시 + `heartbeat.txt` 기록(`system_health.py`) 구현
 - 화면 좌측 상단 FPS, 우측 상단 CCTV 스타일 시각 표시 추가
-
-업데이트 후:
-<br>
-<img width="320" height="320" alt="image" src="https://github.com/user-attachments/assets/8528cf79-d66c-4a65-97a0-127e339c56c2" />
