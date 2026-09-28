@@ -44,7 +44,7 @@ Raspberry PI 5 보드 환경에 PTQ (Dynamic Range) 기법으로 경량화된 YO
 | 2 | `no_helmet` | 안전모 미착용 | 🔴 빨강 |
 | 3 | `cap` | 안전모가 아닌 캡모자 착용 | 🔴 빨강 |
 
-- `CLASS_NAMES`의 순서는 학습 시 사용한 `data.yaml`의 `names` 순서와 반드시 일치해야 합니다.
+- `CLASS_NAMES`의 순서는 학습 시 사용한 `data.yaml`의 `names` 순서와 반드시 일치
 - 탐지 대상이 없으면(사람 없음) 모든 LED가 꺼집니다.
 
 ## 시스템 구조
@@ -70,9 +70,9 @@ flowchart LR
 |---|---|---|
 | Raspberry Pi 5 | 추론 및 GPIO 제어 | 액티브 쿨러 장착 |
 | USB 카메라 | 영상 입력 | 320x240 캡처 |
-| 초록 LED (GPIO17) | `helmet` 표시 | 저항 330Ω 직렬 |
-| 노랑 LED (GPIO22) | `helmet_loose` 표시 | 저항 330Ω 직렬 |
-| 빨강 LED (GPIO27) | `no_helmet`/`cap` 표시 | 저항 330Ω 직렬 |
+| 초록 LED (GPIO17) | `helmet` 표시 | 저항 360Ω 직렬 |
+| 노랑 LED (GPIO22) | `helmet_loose` 표시 | 저항 360Ω 직렬 |
+| 빨강 LED (GPIO27) | `no_helmet`/`cap` 표시 | 저항 360Ω 직렬 |
 
 > 브레드보드·점퍼선을 통해 Pi의 3.3V/GND와 LED, 저항을 연결합니다. 적외선·초음파 센서는 검토 후 제외하고 LED 단독 구성으로 단순화했습니다.
 
