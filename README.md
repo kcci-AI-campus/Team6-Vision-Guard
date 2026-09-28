@@ -128,7 +128,8 @@ flowchart LR
 | 모델 측정 최종 수치 | (해당 없음) | 클래스 4개 평균의 평균으로 전체 요약(클래스별 대표성 동일하게 반영) | `model_benchmark.py` |
 | FPS 계산 | `fps = 1/(curTime-startTime)` → 경과시간이 0이면 크래시 가능 | 경과시간이 0 이하면 이전 FPS 값 유지(0으로 나누기 방지) | `visionguard.py` |
 
-> 데모 사진은 실제 보드에서 캡처한 뒤 이 항목에 추가해주세요.
+<img width="707" height="394" alt="image" src="https://github.com/user-attachments/assets/ff646468-92f4-4e66-9120-ecbe6484ea5f" />
+
 
 ### Update 4 - 2026-09-23 오후 2:13 — 사용 모델 W8A32 전환 + 로그 번호 정리 + 다수결/평균 판정 폐기(3초 시점 1프레임으로 단순화)
 
@@ -148,7 +149,8 @@ flowchart LR
 | 최종 판정 방식 | `1`/`5`/`0` 키로 1·5·10프레임 다수결 전환 가능 | 항상 3초 시점의 단일 프레임 결과를 그대로 사용(다수결/평균 없음) | `roi_gate.py`, `visionguard.py` |
 | 화면 하단 표시 | 판정 모드(`MODE: NFRAME ...`) 상시 표시 + `[1]/[5]/[0]` 힌트 | 제거(단순화) | `roi_gate.py` |
 
-> 데모 사진은 실제 보드에서 캡처한 뒤 이 항목에 추가해주세요.
+<img width="670" height="502" alt="image" src="https://github.com/user-attachments/assets/8429af0f-fe52-4cfd-85ed-f1671598de2a" />
+
 
 ### Update 3 - 2026-09-23 오후 12:04 — 게이지 안 차던 버그 수정 + 관리자 모드 개편 + 판정 모드 전환 + 원/사각형 계산량 벤치마크
 
