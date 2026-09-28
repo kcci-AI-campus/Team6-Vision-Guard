@@ -103,23 +103,30 @@ flowchart LR
 > 형식: `### Update N - YYYY-MM-DD 오전/오후 H:MM — 한 줄 요약` (N은 1부터 순서대로 증가) → **변경된 파일** → 무엇을 왜 바꿨는지 → `업데이트 후:` 줄바꿈 → 320x320 크기로 고정한 데모 사진.
 > 사진 태그 예시: `<img width="320" height="320" alt="image" src="깃허브에 올린 이미지 URL" />`
 
-### Update 5 - 2026-09-23 오후 3:41 — 위반/정상 스냅샷을 실행 횟수별 폴더로 분류 저장 + 부저 계획 폐기
+### Update 5 - 2026-09-28 오후 4:11 — 위반/정상 스냅샷 폴더 분류 + 부저 계획 폐기 + 모델 성능(3초 사이클·클래스별 1회) 측정 + FPS 버그 수정
 
-**변경된 파일**: `violation_log.py`(`save_snapshot()` 실행횟수/위반여부별 폴더 분류, 저장 방식 수정), `visionguard.py`(판정마다 스냅샷 호출), `gpio_controller.py`(부저 스캐폴딩 전부 제거)
+**변경된 파일**: `violation_log.py`(`save_snapshot()` 실행횟수/위반여부별 폴더 분류, 저장 방식 수정), `visionguard.py`(판정마다 스냅샷 호출, `g` 키 토글 연동, FPS 계산 보호), `gpio_controller.py`(부저 스캐폴딩 전부 제거), `model_benchmark.py`(신규, 3초 사이클 기반 모델 성능 측정)
 
 **추가할 내용**
-- 판정이 날 때마다(위반이든 아니든) 그 순간의 카메라 프레임에 시각 + 판정 문구 캡션을 합성해 이미지로 저장. `snapshot/run_YYMMDD_NNNN/violated/` 또는 `snapshot/run_YYMMDD_NNNN/normal/`로 자동 분류됨 (`NNNN`은 `visionguard.py`를 몇 번째 실행했는지를 나타내는 4자리 번호, `snapshot_run_count.txt`에 기억해뒀다가 실행할 때마다 1씩 증가 — 예: `run_260923_0001`)
+- 판정이 날 때마다(위반이든 아니든) 그 순간의 카메라 프레임에 시각 + 판정 문구 캡션을 합성해 이미지로 저장. `snapshot/run_YYMMDD_NNNN/violated/` 또는 `snapshot/run_YYMMDD_NNNN/normal/`로 자동 분류됨 (`NNNN`은 `visionguard.py`를 몇 번째 실행했는지를 나타내는 4자리 번호, `snapshot_run_count.txt`에 기억해뒀다가 실행할 때마다 1씩 증가 — 예: `run_260923_0001`). 분류 기준은 `state`(safe/warning/danger)가 아니라 **클래스가 `helmet`인지 아닌지**: `helmet`만 normal, `helmet_loose`/`no_helmet`/`cap`은 전부 violated
 - `cv2.imwrite()`가 한글이 섞인 경로에서 예외 없이 조용히 실패할 수 있는 걸 발견해서, `cv2.imencode()` + 파이썬 자체 파일쓰기로 저장 방식을 바꿔 더 안전하게 만듦
 - Raspberry Pi 5에 3.5mm 오디오 잭이 없고 부저/스피커도 안 쓰기로 해서, 경고음(부저) 계획은 폐기 — LED + 스냅샷 + 로그까지가 현재 경고/기록 수단
+- `'g'` 키로 켜고 끌 수 있는 모델 성능 측정 기능 추가(기본값 꺼짐). 프레임 단위로 계속 누적하는 대신, **ROI가 3초 유지되는 한 사이클 동안의 프레임들만 모아 그 사이클의 평균 추론 시간·평균 신뢰도를 확정**한다(판정 방식과 동일한 리듬)
+- 클래스(helmet/helmet_loose/no_helmet/cap)마다 **딱 1번씩만** 측정 — 이미 측정된 클래스가 다시 판정되면 무시. 콘솔에 `helmet 0/1, helmet_loose 0/1, no_helmet 1/1, cap 0/1`처럼 진행률 표시
+- 4개 클래스가 전부 1/1이 되면 그 4개 사이클 평균을 다시 평균 낸(클래스 평균의 평균) 전체 요약을 자동으로 `model_benchmark.log`에 기록. 세 모델(`best.tflite`/`best_int8.tflite`/`best_w8a32.tflite`)을 각각 이 방식으로 측정해두면 로그 한 곳에서 바로 비교 가능
+- (버그 수정) 관리자 모드·결과 표시 중처럼 한 프레임이 아주 빨리 끝나는 구간에서 `time.time()` 해상도보다 짧은 간격이 나와 `FPS = 1/(경과시간)`이 0으로 나누기 오류를 낼 수 있던 부분을 발견해서 방어 코드 추가(그 프레임은 직전 FPS 값을 그대로 유지)
 
 **변경 전 → 변경 후**
 
 | 항목 | 변경 전 | 변경 후 | 변경된 파일 |
 |---|---|---|---|
 | 위반 증거 | 텍스트 로그만 남음(`violations.log`) | 판정마다 카메라 프레임을 캡션 합성해 `snapshot/run_YYMMDD_NNNN/violated\|normal/`에 이미지로도 저장 | `violation_log.py`, `visionguard.py` |
-| 스냅샷 대상 | 위반(danger)일 때만 저장 | 위반/정상 모두 저장(실행 횟수·판정 결과별 폴더로 분류) | `violation_log.py`, `visionguard.py` |
+| 스냅샷 대상 | 위반(danger)일 때만 저장 | 위반/정상 모두 저장(실행 횟수별 폴더 + `helmet`이면 normal, 그 외 클래스는 전부 violated) | `violation_log.py`, `visionguard.py` |
 | 스냅샷 저장 방식 | `cv2.imwrite()` 직접 호출(한글 경로에서 조용히 실패할 수 있음) | `cv2.imencode()` + 파이썬 파일쓰기로 저장(경로 유니코드 문제 회피) | `violation_log.py` |
 | 부저 | `gpio_controller.py`에 `[부저]` 주석으로 자리만 마련(미사용) | 관련 코드/주석 전부 삭제(사용 안 하기로 확정) | `gpio_controller.py` |
+| 모델 성능 측정 | 없음(추론 속도·신뢰도를 수치로 뽑을 방법이 없었음) | `g` 키로 토글, 3초 유지 사이클 단위로 클래스당 1회 측정 후 `model_benchmark.log`에 기록 | `model_benchmark.py`, `visionguard.py` |
+| 모델 측정 최종 수치 | (해당 없음) | 클래스 4개 평균의 평균으로 전체 요약(클래스별 대표성 동일하게 반영) | `model_benchmark.py` |
+| FPS 계산 | `fps = 1/(curTime-startTime)` → 경과시간이 0이면 크래시 가능 | 경과시간이 0 이하면 이전 FPS 값 유지(0으로 나누기 방지) | `visionguard.py` |
 
 > 데모 사진은 실제 보드에서 캡처한 뒤 이 항목에 추가해주세요.
 
